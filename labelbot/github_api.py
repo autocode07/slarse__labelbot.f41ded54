@@ -94,10 +94,12 @@ def get_labels(owner: str, repo: str, issue_nr: int, access_token: str) -> List[
     headers = _create_auth_headers(access_token)
     url = _issue_url(owner, repo, issue_nr)
     req = requests.get(url, headers=headers)
-    try:
-        labels = [lab["name"] for lab in req.json()["labels"]]
-    except KeyError:
-        raise APIError(f"could not get labels from {owner}/{repo}#{issue_nr}")
+    
+    if req.status_code != 200:
+        raise APIError(f"Failed to get labels for issue {issue_nr} in {owner}/{repo}")
+    
+    issue_data = req.json()
+    labels = [label["name"] for label in issue_data.get("labels", [])]
     return labels
 
 
